@@ -307,14 +307,15 @@ Default parameters (50 MW, 5 weeks, Jul Wk 3, 9.5 kW) should produce total liabi
 <input type="range" id="cip3Slider" min="0" max="100" step="1" value="0">
 <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--text3);margin-top:2px"><span id="cip3Wafers">0 wafers</span><span id="cip3Chips">0 chips</span></div>
 </div>
-<div class="section-label">Production Schedule</div>
+<div class="section-label">Material Drive Schedule</div>
 <div class="ctrl">
-<div class="ctrl-header"><label>Production Weeks</label><span class="ctrl-val" id="weeksDisp">5 wks</span></div>
-<input type="range" id="weeksSlider" min="1" max="20" step="1" value="5">
+<div class="ctrl-header"><label>MIH Start</label></div>
+<select id="startWeekSelect"></select>
 </div>
 <div class="ctrl">
-<div class="ctrl-header"><label>Production Start</label></div>
-<select id="startWeekSelect"></select>
+<div class="ctrl-header"><label>Level load material drive through:</label></div>
+<select id="endWeekSelect"></select>
+<div style="font-size:9px;color:var(--text3);margin-top:4px;text-align:right" id="weekSpanDisp">— weeks</div>
 </div>
 <div class="derived" id="derivedPanel">
 <div class="derived-row"><span class="lbl">Total Chips</span><span class="val" id="dChips">—</span></div>
@@ -631,23 +632,42 @@ function buildWeekLabels() {
 
 const weekLabels = buildWeekLabels();
 
-function buildStartWeekOptions() {
-  const sel = document.getElementById('startWeekSelect');
-  sel.innerHTML = '';
+function buildWeekDropdowns() {
+  const startSel = document.getElementById('startWeekSelect');
+  const endSel = document.getElementById('endWeekSelect');
+  startSel.innerHTML = '';
+  endSel.innerHTML = '';
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   for (let i = 0; i < TOTAL_WEEKS; i++) {
     const d = getWeekDate(i);
     const m = d.getMonth();
-    if (m >= 4 && m <= 8) {
-      const opt = document.createElement('option');
-      opt.value = i;
-      opt.textContent = weekLabels[i] + ' (' + months[d.getMonth()] + ' ' + d.getDate() + ')';
-      sel.appendChild(opt);
+    if (m >= 4 && m <= 9) {
+      const label = weekLabels[i] + ' (' + months[d.getMonth()] + ' ' + d.getDate() + ')';
+      const optStart = document.createElement('option');
+      optStart.value = i;
+      optStart.textContent = label;
+      startSel.appendChild(optStart);
+      const optEnd = document.createElement('option');
+      optEnd.value = i;
+      optEnd.textContent = label;
+      endSel.appendChild(optEnd);
     }
   }
-  for (let i = 0; i < sel.options.length; i++) {
-    if (sel.options[i].textContent.indexOf('Jul Wk 3') === 0) { sel.selectedIndex = i; break; }
+  // Default: MIH Start = Jul Wk 3, End = Aug Wk 2 (5 weeks later)
+  for (let i = 0; i < startSel.options.length; i++) {
+    if (startSel.options[i].textContent.indexOf('Jul Wk 3') === 0) { startSel.selectedIndex = i; break; }
   }
+  for (let i = 0; i < endSel.options.length; i++) {
+    if (endSel.options[i].textContent.indexOf('Aug Wk 2') === 0) { endSel.selectedIndex = i; break; }
+  }
+  updateWeekSpan();
+}
+
+function updateWeekSpan() {
+  const startIdx = parseInt(document.getElementById('startWeekSelect').value);
+  const endIdx = parseInt(document.getElementById('endWeekSelect').value);
+  const weeks = Math.max(1, endIdx - startIdx + 1);
+  document.getElementById('weekSpanDisp').textContent = weeks + ' week' + (weeks !== 1 ? 's' : '') + ' of level-loaded demand';
 }
 
 const riskActive = { High: true, Medium: true, Low: true };
@@ -707,10 +727,13 @@ function getParams() {
   const mc25Pct = parseInt(document.getElementById('mc25Slider').value) / 100;
   const cip2Pct = parseInt(document.getElementById('cip2Slider').value) / 100;
   const cip3Pct = parseInt(document.getElementById('cip3Slider').value) / 100;
+  const startIdx = parseInt(document.getElementById('startWeekSelect').value);
+  const endIdx = parseInt(document.getElementById('endWeekSelect').value);
+  const weeks = Math.max(1, endIdx - startIdx + 1);
   return {
     mc25Pct, cip2Pct, cip3Pct,
-    weeks: parseInt(document.getElementById('weeksSlider').value),
-    startIdx: parseInt(document.getElementById('startWeekSelect').value)
+    weeks,
+    startIdx
   };
 }
 
@@ -1112,14 +1135,17 @@ document.getElementById('cip3Slider').addEventListener('input', function() {
   updateWaferDisplay('cip3Slider', 'cip3Disp', 'cip3Wafers', 'cip3Chips', WAFER_POOL.cip3);
   recalculate();
 });
-document.getElementById('weeksSlider').addEventListener('input', function() {
-  document.getElementById('weeksDisp').textContent = this.value + ' wks';
+document.getElementById('startWeekSelect').addEventListener('change', function() {
+  updateWeekSpan();
   recalculate();
 });
-document.getElementById('startWeekSelect').addEventListener('change', recalculate);
+document.getElementById('endWeekSelect').addEventListener('change', function() {
+  updateWeekSpan();
+  recalculate();
+});
 
 function waitForChart() {
-  if (typeof Chart !== 'undefined') { buildStartWeekOptions(); recalculate(); }
+  if (typeof Chart !== 'undefined') { buildWeekDropdowns(); recalculate(); }
   else setTimeout(waitForChart, 100);
 }
 waitForChart();
