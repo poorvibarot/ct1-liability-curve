@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CT1 Risk Release Liability Model</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0b1222;--bg2:#131c2e;--bg3:#1a2740;--bg4:#223352;--border:#2a3a52;--text:#e8ecf2;--text2:#8899b0;--text3:#5a6f8a;--accent:#4d8ef7;--accent2:#3672d9;--red:#ef4444;--red-bg:rgba(239,68,68,.12);--orange:#f59e0b;--orange-bg:rgba(245,158,11,.12);--green:#22c55e;--green-bg:rgba(34,197,94,.12);--blue-bg:rgba(77,142,247,.1)}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);overflow:hidden;height:100vh}
+.app{display:grid;grid-template-columns:280px 1fr;grid-template-rows:56px 1fr;height:100vh}
+.header{grid-column:1/-1;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;z-index:10}
+.header-icon{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#6366f1);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;letter-spacing:0.5px;color:#fff;flex-shrink:0}
+.header h1{font-size:16px;font-weight:700;letter-spacing:0.3px;color:var(--text)}
+.header .badge{background:var(--accent);padding:3px 10px;border-radius:12px;font-size:10px;font-weight:700;letter-spacing:0.8px;color:#fff;margin-left:auto;text-transform:uppercase}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:20px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.sidebar::-webkit-scrollbar{width:5px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+.section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:var(--text3);margin-top:16px;margin-bottom:8px;padding-left:2px}
+.section-label:first-child{margin-top:4px}
+.ctrl{margin-bottom:12px}
+.ctrl-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.ctrl-header label{font-size:12px;color:var(--text2);font-weight:500}
+.ctrl-header .ctrl-val{font-size:18px;font-weight:800;color:var(--text);letter-spacing:-0.5px}
+.ctrl input[type=range]{width:100%;height:5px;-webkit-appearance:none;background:var(--bg4);border-radius:3px;outline:none;cursor:pointer}
+.ctrl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--bg2);box-shadow:0 0 0 1px var(--accent)}
+.ctrl select{width:100%;padding:9px 12px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;font-size:12px;cursor:pointer;outline:none;font-weight:500;transition:border-color .2s}
+.ctrl select:focus{border-color:var(--accent)}
+.derived{background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:8px;border:1px solid var(--border)}
+.derived-row{display:flex;justify-content:space-between;padding:4px 0;font-size:11px}
+.derived-row .lbl{color:var(--text2)}
+.derived-row .val{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.pill-group{display:flex;flex-direction:column;gap:6px}
+.pill{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);cursor:pointer;font-size:12px;font-weight:600;color:var(--text2);transition:all .2s;width:100%;text-align:left;user-select:none}
+.pill:hover{background:var(--bg3)}
+.pill .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;transition:all .2s}
+.pill .pill-label{flex:1}
+.pill .pill-count{font-size:10px;color:var(--text3);font-weight:400;transition:color .2s}
+.pill .pill-check{width:16px;height:16px;border-radius:5px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;transition:all .2s;color:transparent}
+.pill.risk-high.active{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.pill.risk-high.active .pill-check{background:var(--red);border-color:var(--red);color:#fff}
+.pill.risk-high .dot{background:var(--red)}
+.pill.risk-medium.active{background:var(--orange-bg);border-color:var(--orange);color:var(--orange)}
+.pill.risk-medium.active .pill-check{background:var(--orange);border-color:var(--orange);color:#fff}
+.pill.risk-medium .dot{background:var(--orange)}
+.pill.risk-low.active{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.pill.risk-low.active .pill-check{background:var(--green);border-color:var(--green);color:#fff}
+.pill.risk-low .dot{background:var(--green)}
+.pill.filter-pill.active{background:var(--blue-bg);border-color:var(--accent);color:var(--accent)}
+.pill.filter-pill.active .pill-check{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill.filter-pill.active .pill-count{color:var(--accent)}
+.main{padding:16px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.main::-webkit-scrollbar{width:6px}
+.main::-webkit-scrollbar-track{background:transparent}
+.main::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden;transition:border-color .2s}
+.kpi:hover{border-color:var(--bg4)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:10px 10px 0 0}
+.kpi.kpi-total::before{background:linear-gradient(90deg,var(--accent),#6366f1)}
+.kpi.kpi-unique::before{background:#cbd5e1}
+.kpi.kpi-common::before{background:#67e8f9}
+.kpi.kpi-high::before{background:var(--red)}
+.kpi.kpi-medium::before{background:var(--orange)}
+.kpi.kpi-low::before{background:var(--green)}
+.kpi-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:6px}
+.kpi-value{font-size:20px;font-weight:800;letter-spacing:-0.5px;font-variant-numeric:tabular-nums}
+.kpi-sub{font-size:10px;color:var(--text3);margin-top:4px;font-weight:500}
+.kpi-breakdown{font-size:9px;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.kpi-breakdown .kb-unique{color:#cbd5e1;font-weight:600}
+.kpi-breakdown .kb-common{color:#67e8f9;font-weight:600}
+.kpi.kpi-total .kpi-value{color:var(--accent)}
+.kpi.kpi-unique .kpi-value{color:#cbd5e1}
+.kpi.kpi-common .kpi-value{color:#67e8f9}
+.kpi.kpi-high .kpi-value{color:var(--red)}
+.kpi.kpi-medium .kpi-value{color:var(--orange)}
+.kpi.kpi-low .kpi-value{color:var(--green)}
+.chart-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 16px 10px;flex-shrink:0;min-height:340px;display:flex;flex-direction:column}
+.chart-title-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.chart-title{font-size:13px;font-weight:700;color:var(--text2);letter-spacing:0.5px}
+.chart-area{flex:1;position:relative;min-height:280px}
+.chart-area canvas{width:100%!important;height:100%!important}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 0 2px;font-size:10px;color:var(--text2);justify-content:center}
+.chart-legend-item{display:flex;align-items:center;gap:5px}
+.legend-swatch{width:16px;height:4px;border-radius:2px}
+.legend-swatch.line-solid{border-top:2.5px solid #ffffff;background:none;height:0}
+.legend-swatch.line-dashed{border-top:2.5px dashed rgba(255,255,255,0.6);background:none;height:0}
+.legend-swatch.hatched{position:relative;overflow:hidden}
+.table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.table-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.table-header h3{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px}
+.table-toggle{display:flex;gap:4px;background:var(--bg);border-radius:8px;padding:3px;border:1px solid var(--border)}
+.table-toggle button{padding:5px 12px;border-radius:6px;border:none;background:transparent;color:var(--text3);font-size:10px;cursor:pointer;font-weight:700;transition:all .2s;letter-spacing:0.3px}
+.table-toggle button.active{background:var(--accent);color:#fff}
+.table-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.table-scroll::-webkit-scrollbar{height:6px}
+.table-scroll::-webkit-scrollbar-track{background:var(--bg);border-radius:3px}
+.table-scroll::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+.dtable{border-collapse:separate;border-spacing:0;font-size:11px;white-space:nowrap}
+.dtable th{background:var(--bg3);color:var(--text2);padding:7px 14px;text-align:left;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);position:sticky;left:0;z-index:2;min-width:110px}
+.dtable td{padding:6px 14px;text-align:right;border-bottom:1px solid rgba(42,58,82,0.3);color:var(--text);min-width:88px;font-variant-numeric:tabular-nums}
+.dtable tr:first-child td{font-weight:600;color:var(--text3);font-size:10px;text-align:center}
+.dtable tr.row-discrete td{font-weight:700}
+.dtable tr.row-cumulative td{font-weight:700;color:var(--accent)}
+.dtable tr.row-high td{color:var(--red)}
+.dtable tr.row-medium td{color:var(--orange)}
+.dtable tr.row-low td{color:var(--green)}
+.dtable .zero-val{opacity:0.2}
+.dtable .total-col{background:rgba(77,142,247,0.06);font-weight:800!important}
+
+/* BOM Table */
+.bom-table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.bom-table-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.bom-table-header h3{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px}
+.bom-table-header .bom-count{font-size:11px;color:var(--text2);font-weight:500}
+.bom-scroll{overflow-x:auto;overflow-y:auto;max-height:500px;max-width:100%}
+.bom-scroll::-webkit-scrollbar{width:6px;height:6px}
+.bom-scroll::-webkit-scrollbar-track{background:var(--bg);border-radius:3px}
+.bom-scroll::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+.bomtable{border-collapse:separate;border-spacing:0;font-size:11px;white-space:nowrap;width:100%}
+.bomtable thead th{background:var(--bg3);color:var(--text2);padding:8px 12px;text-align:left;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:3;cursor:default}
+.bomtable thead th.sort-active{color:var(--accent)}
+.bomtable tbody td{padding:6px 12px;border-bottom:1px solid rgba(42,58,82,0.3);color:var(--text);font-variant-numeric:tabular-nums}
+.bomtable tbody tr:hover td{background:rgba(77,142,247,0.04)}
+.bomtable .td-right{text-align:right}
+.bomtable .td-center{text-align:center}
+.bomtable .desc-cell{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bomtable .risk-badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+.bomtable .risk-high{background:var(--red-bg);color:var(--red)}
+.bomtable .risk-medium{background:var(--orange-bg);color:var(--orange)}
+.bomtable .risk-low{background:var(--green-bg);color:var(--green)}
+.bomtable .risk-select{padding:4px 6px;border-radius:6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.3px;border:1.5px solid;cursor:pointer;outline:none;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%235a6f8a'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;padding-right:18px}
+.bomtable .risk-select.sel-high{background-color:rgba(239,68,68,0.15);color:var(--red);border-color:var(--red)}
+.bomtable .risk-select.sel-medium{background-color:rgba(245,158,11,0.15);color:var(--orange);border-color:var(--orange)}
+.bomtable .risk-select.sel-low{background-color:rgba(34,197,94,0.15);color:var(--green);border-color:var(--green)}
+.bomtable .common-yes{color:#67e8f9;font-weight:600}
+.bomtable .common-no{color:var(--text3)}
+.bomtable .bom-cost-cell{font-weight:700;color:var(--accent)}
+
+@media(max-width:900px){
+  .app{grid-template-columns:1fr;grid-template-rows:56px auto 1fr}
+  .sidebar{border-right:none;border-bottom:1px solid var(--border);max-height:260px;flex-direction:row;flex-wrap:wrap;gap:12px;padding:12px 16px}
+  .section-label{width:100%;margin-top:8px}
+  .kpi-row{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+  <script type="application/ld+json">
+{
+  "@context": "urn:goose.ai:schema",
+  "@type": "GooseApp",
+  "name": "ct1-liability-curve",
+  "description": "CT1 mining rig liability model with unique/common risk breakdown, cumulative table, and full BOM",
+  "width": 1440,
+  "height": 900,
+  "resizable": true,
+  "mcpServers": [
+    "apps"
+  ]
+}
+  </script>
+  <script type="application/x-goose-prd">
+# CT1 Liability Curve Interactive App - Updated PRD
+
+## Overview
+An interactive dashboard titled "CT1 Risk Release Liability Model" that calculates and visualizes the raw material liability curve for the CT1 mining rig program. Users can adjust demand parameters, filter by engineering risk level, and toggle common/unique parts to see how the liability curve changes in real-time.
+
+## Layout & Design
+- **Two-column layout**: 280px left sidebar with all controls; main area with KPIs, chart, data table, and BOM table
+- **Full-width header bar** spanning both columns with CT1 branding, title "CT1 Risk Release Liability Model", and INTERACTIVE badge
+- **Dark theme** (deep navy/charcoal: #0b1222 base) with refined color palette
+- **Scrollable main area** if content overflows vertically
+- **Scrollable sidebar** for smaller screens
+- Professional typography with tabular-nums for data values
+
+## Key Concepts
+- CT1 is a mining rig system. Each CT1 contains 3 F1 hashboards.
+- Each CT1 produces configurable kW of mining power (default 9.5 kW).
+- The MIH plan defines weekly production demand.
+- For each BOM component, a purchase order is triggered based on: (production week - lead time in weeks).
+- The quantity ordered respects MOQ with precise consumption tracking.
+- "Liability" = the dollar commitment when a PO is placed.
+- Some components are "common" with another program (R2/B4), others are "unique" to CT1.
+- Components have engineering risk levels: High, Medium, or Low.
+
+## Week Numbering
+- Timeline starts from Monday Jan 5, 2026 (first Monday of 2026)
+- Each week is 7 days apart
+- A week belongs to the month that contains its Monday
+- Week number within each month resets when the month changes
+- Total timeline: 43 weeks from Jan Wk 1 through Oct Wk 4
+
+## Demand Parameters (Sidebar Controls)
+Sliders with current value displayed prominently to the right of the label:
+1. **Total MW Target**: Default 50 MW. Range 10-200 MW (step 5).
+2. **kW per CT1**: Default 9.5. Range 5-15 (step 0.5).
+3. **Production Weeks**: Default 5. Range 1-20.
+4. **Production Start Week**: Dropdown from May Wk 1 through Sep Wk 4 with date shown. Default "Jul Wk 3".
+
+Derived values panel below controls:
+- Total CT1, CT1/Week, Total F1, F1/Week, Actual MW
+
+## Risk Level Filter (Sidebar)
+Three pill-shaped toggle buttons with colored dot, check mark, and item count:
+- **High Risk** (red #ef4444) - 4 items
+- **Medium Risk** (amber #f59e0b) - 42 items
+- **Low Risk** (green #22c55e) - 106 items
+
+## Common/Unique Filter (Sidebar)
+Two pill-shaped toggle buttons (blue accent when active):
+- **Common (R2/B4)** with item count
+- **Unique (CT1)** with item count
+
+## KPI Cards (Main Area - Top)
+Six cards in a single row:
+1. **Total Liability**: Big number + "X CT1 · Y F1 · Z MW" subtitle
+2. **Unique (CT1)**: Amount + percentage of total
+3. **Common (R2/B4)**: Amount + percentage of total
+4. **High Risk**: Amount (red accent) + active item count + unique/common breakdown line
+5. **Medium Risk**: Amount (amber accent) + active item count + unique/common breakdown line
+6. **Low Risk**: Amount (green accent) + active item count + unique/common breakdown line
+
+Each risk KPI card now shows a breakdown line with "U: $XXX" and "C: $XXX" showing unique and common portions within that risk level.
+
+## Chart (Main Area - Center)
+- Title: "CT1 Cumulative Liability Curve"
+- Large, prominent stacked area chart using Chart.js
+- **6 stacked area bands** showing unique/common breakdown within each risk level:
+  - Low Unique (dark green, 0.65 alpha)
+  - Low Common (light green, 0.25 alpha)
+  - Medium Unique (dark amber, 0.65 alpha)
+  - Medium Common (light amber, 0.25 alpha)
+  - High Unique (dark red, 0.65 alpha)
+  - High Common (light red, 0.25 alpha)
+- **Solid white line** (2.5px): Total cumulative liability
+- **Dashed white line** (2px, 55% opacity): Unique-only cumulative liability
+- **Centered legend** below chart showing all eight series
+- **Subtle grid** lines on both axes
+- **Y-axis**: Dollar values formatted as $1M, $2M, etc.
+- **X-axis**: ~15 tick labels, auto-skipped to avoid crowding
+- **Tooltips**: Dark styled, show exact values on hover for all series
+
+## Weekly Liability Data Table (Main Area)
+Horizontally scrollable table with:
+- Toggle between "Non-Zero" (default) and "All Weeks" via segmented control
+- Row 1: Week labels (columns)
+- Row 2: Weekly discrete liability total (bold)
+- Row 3: Cumulative liability (blue accent)
+- Row 4: High risk **cumulative** (red) - changed from discrete to cumulative
+- Row 5: Medium risk **cumulative** (amber) - changed from discrete to cumulative
+- Row 6: Low risk **cumulative** (green) - changed from discrete to cumulative
+- TOTAL column at right end
+- Sticky row headers on left
+- Zero values shown with muted opacity
+
+## Full BOM Table (Main Area - Bottom)
+A comprehensive table showing all 152 BOM components with:
+- **Columns**: Line #, Description, Level (F1/CT1), Supplier, Allocation %, Lead Time (weeks), MOQ, Unit Price, Qty/Unit, BOM Cost, Common (Yes/No), Engineering Risk
+- **BOM Cost** = unit price × qty per unit × total units × allocation %
+  - F1 parts: total units = total F1 boards
+  - CT1 parts: total units = total CT1 systems
+- **Sorted by BOM Cost descending** (highest cost items first)
+- **Recalculates** when demand parameters change
+- **Filtered** by active risk and common/unique filters
+- Shows count of visible vs total components
+- Scrollable with sticky header row
+- Risk shown as colored badge pills
+- Common shown as colored Yes/No text
+- Description cells truncated with ellipsis and title tooltip
+
+## MOQ Consumption Logic
+For each component across production weeks (chronological order):
+1. Calculate weekly demand: (F1_per_week * f1Qty + CT1_per_week * ct1Qty) * allocation
+2. Track remaining_inventory starting at 0
+3. For each production week: if remaining < demand, order max(MOQ, demand), record liability at PO week (production_week - lead_time), clamp to week 0 if before timeline
+4. Subtract demand from inventory
+
+## BOM Data
+152 line items embedded as JavaScript array with full component details.
+
+## Validation
+Default parameters (50 MW, 5 weeks, Jul Wk 3, 9.5 kW) should produce total liability approximately $6.7M with risk breakdown: High ~$954K, Medium ~$1.97M, Low ~$3.84M. Unique ~$4.73M, Common ~$2.04M.
+  </script>
+</head>
+<body>
+<div class="app">
+<div class="header">
+<div class="header-icon">CT1</div>
+<div><h1>CT1 Risk Release Liability Model</h1></div>
+<span class="badge">Interactive</span>
+</div>
+<div class="sidebar">
+<div class="section-label">Wafer Allocation</div>
+<div class="ctrl">
+<div class="ctrl-header"><label>MC2.5 (408 total)</label><span class="ctrl-val" id="mc25Disp">0%</span></div>
+<input type="range" id="mc25Slider" min="0" max="100" step="1" value="0">
+<div style="display:flex;justify-content:space-between;font-size:9px;color:var(--text3);margin-top:2px"><span id="mc25Wafers">0 wafers</span><span id="mc25Chips">0 chips</span></div>
+</div>
+<div class="ctrl">
+<div class="ctrl-header"><label>MC3 CIP2 (1,798 total)</label><span class="ctrl-val" id="cip2Disp">0%</span></div>
+<input type="range" id="cip2Slider" min="0" max="100" step="1" value="0">
+<div style="display:flex;justify-content:space-between;font-size:9px;color:var(--text3);margin-top:2px"><span id="cip2Wafers">0 wafers</span><span id="cip2Chips">0 chips</span></div>
+</div>
+<div class="ctrl">
+<div class="ctrl-header"><label>MC3 CIP3 (3,475 total)</label><span class="ctrl-val" id="cip3Disp">0%</span></div>
+<input type="range" id="cip3Slider" min="0" max="100" step="1" value="0">
+<div style="display:flex;justify-content:space-between;font-size:9px;color:var(--text3);margin-top:2px"><span id="cip3Wafers">0 wafers</span><span id="cip3Chips">0 chips</span></div>
+</div>
+<div class="section-label">Production Schedule</div>
+<div class="ctrl">
+<div class="ctrl-header"><label>Production Weeks</label><span class="ctrl-val" id="weeksDisp">5 wks</span></div>
+<input type="range" id="weeksSlider" min="1" max="20" step="1" value="5">
+</div>
+<div class="ctrl">
+<div class="ctrl-header"><label>Production Start</label></div>
+<select id="startWeekSelect"></select>
+</div>
+<div class="derived" id="derivedPanel">
+<div class="derived-row"><span class="lbl">Total Chips</span><span class="val" id="dChips">—</span></div>
+<div class="derived-row"><span class="lbl">Total F1</span><span class="val" id="dF1">—</span></div>
+<div class="derived-row"><span class="lbl">Total CT1</span><span class="val" id="dCT1">—</span></div>
+<div class="derived-row"><span class="lbl">CT1 / Week</span><span class="val" id="dCT1wk">—</span></div>
+<div class="derived-row"><span class="lbl">F1 / Week</span><span class="val" id="dF1wk">—</span></div>
+<div class="derived-row"><span class="lbl">Total MW</span><span class="val" id="dMW">—</span></div>
+</div>
+<div class="section-label">Engineering Risk</div>
+<div class="pill-group">
+<button class="pill risk-high active" data-risk="High" onclick="toggleRisk(this)">
+<span class="dot"></span><span class="pill-label">High Risk</span><span class="pill-count">4 items</span><span class="pill-check"><i class="fas fa-check"></i></span>
+</button>
+<button class="pill risk-medium active" data-risk="Medium" onclick="toggleRisk(this)">
+<span class="dot"></span><span class="pill-label">Medium Risk</span><span class="pill-count">42 items</span><span class="pill-check"><i class="fas fa-check"></i></span>
+</button>
+<button class="pill risk-low active" data-risk="Low" onclick="toggleRisk(this)">
+<span class="dot"></span><span class="pill-label">Low Risk</span><span class="pill-count">106 items</span><span class="pill-check"><i class="fas fa-check"></i></span>
+</button>
+</div>
+<div class="section-label">Part Type</div>
+<div class="pill-group">
+<button class="pill filter-pill active" data-filter="common" onclick="toggleFilter(this)">
+<span class="pill-check"><i class="fas fa-check"></i></span><span class="pill-label">Common (R2/B4)</span><span class="pill-count" id="commonCount">—</span>
+</button>
+<button class="pill filter-pill active" data-filter="unique" onclick="toggleFilter(this)">
+<span class="pill-check"><i class="fas fa-check"></i></span><span class="pill-label">Unique (CT1)</span><span class="pill-count" id="uniqueCount">—</span>
+</button>
+</div>
+</div>
+<div class="main">
+<div class="kpi-row">
+<div class="kpi kpi-total">
+<div class="kpi-label">Total Liability</div>
+<div class="kpi-value" id="kpiTotal">$0</div>
+<div class="kpi-sub" id="kpiTotalSub">—</div>
+</div>
+<div class="kpi kpi-unique">
+<div class="kpi-label">Unique (CT1)</div>
+<div class="kpi-value" id="kpiUnique">$0</div>
+<div class="kpi-sub" id="kpiUniqueSub">—</div>
+</div>
+<div class="kpi kpi-common">
+<div class="kpi-label">Common (R2/B4)</div>
+<div class="kpi-value" id="kpiCommon">$0</div>
+<div class="kpi-sub" id="kpiCommonSub">—</div>
+</div>
+<div class="kpi kpi-high">
+<div class="kpi-label">High Risk</div>
+<div class="kpi-value" id="kpiHigh">$0</div>
+<div class="kpi-sub" id="kpiHighSub">4 items</div>
+<div class="kpi-breakdown"><span class="kb-unique" id="kpiHighUniq"></span><span class="kb-common" id="kpiHighComm"></span></div>
+</div>
+<div class="kpi kpi-medium">
+<div class="kpi-label">Medium Risk</div>
+<div class="kpi-value" id="kpiMed">$0</div>
+<div class="kpi-sub" id="kpiMedSub">42 items</div>
+<div class="kpi-breakdown"><span class="kb-unique" id="kpiMedUniq"></span><span class="kb-common" id="kpiMedComm"></span></div>
+</div>
+<div class="kpi kpi-low">
+<div class="kpi-label">Low Risk</div>
+<div class="kpi-value" id="kpiLow">$0</div>
+<div class="kpi-sub" id="kpiLowSub">106 items</div>
+<div class="kpi-breakdown"><span class="kb-unique" id="kpiLowUniq"></span><span class="kb-common" id="kpiLowComm"></span></div>
+</div>
+</div>
+<div class="chart-wrap">
+<div class="chart-title-bar"><span class="chart-title">CT1 Cumulative Liability Curve</span></div>
+<div class="chart-area"><canvas id="chart"></canvas></div>
+<div class="chart-legend">
+<div class="chart-legend-item"><div class="legend-swatch" style="background:rgba(34,197,94,0.7)"></div>Low Unique</div>
+<div class="chart-legend-item"><div class="legend-swatch" style="background:rgba(34,197,94,0.3)"></div>Low Common</div>
+<div class="chart-legend-item"><div class="legend-swatch" style="background:rgba(245,158,11,0.7)"></div>Med Unique</div>
+<div class="chart-legend-item"><div class="legend-swatch" style="background:rgba(245,158,11,0.3)"></div>Med Common</div>
+<div class="chart-legend-item"><div class="legend-swatch" style="background:rgba(239,68,68,0.7)"></div>High Unique</div>
+<div class="chart-legend-item"><div class="legend-swatch" style="background:rgba(239,68,68,0.3)"></div>High Common</div>
+<div class="chart-legend-item"><div class="legend-swatch line-solid" style="width:20px"></div>Total</div>
+<div class="chart-legend-item"><div class="legend-swatch line-dashed" style="width:20px"></div>Unique Only</div>
+</div>
+</div>
+<div class="table-wrap">
+<div class="table-header">
+<h3>Weekly Liability Breakdown</h3>
+<div class="table-toggle">
+<button id="btnShowNonZero" class="active" onclick="setTableFilter('nonzero')">Non-Zero</button>
+<button id="btnShowAll" onclick="setTableFilter('all')">All Weeks</button>
+</div>
+</div>
+<div class="table-scroll" id="tableScrollH">
+<table class="dtable" id="liabilityTable"><tbody id="tableBody"></tbody></table>
+</div>
+</div>
+<div class="bom-table-wrap">
+<div class="bom-table-header">
+<h3>Full BOM — Sorted by BOM Cost</h3>
+<span class="bom-count" id="bomCountLabel">152 components</span>
+</div>
+<div class="bom-scroll" id="bomScroll">
+<table class="bomtable" id="bomTable">
+<thead><tr>
+<th>#</th>
+<th>Description</th>
+<th>Level</th>
+<th>Supplier</th>
+<th class="td-right">Alloc %</th>
+<th class="td-right">LT (wk)</th>
+<th class="td-right">MOQ</th>
+<th class="td-right">Unit Price</th>
+<th class="td-right">Qty/Unit</th>
+<th class="td-right sort-active">BOM Cost ▼</th>
+<th class="td-center">Common</th>
+<th class="td-center">Risk</th>
+</tr></thead>
+<tbody id="bomBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const BOM=[
+{id:1,desc:"CAP, CER, 1000pF, 50V, 10%, X7R, 0402",level:"F1",supplier:"Murata",alloc:1.0,lt:12,moq:1,price:0.00163,f1Qty:13,ct1Qty:0,common:true,risk:"Low"},
+{id:2,desc:"CAP, CER, 10000pF, 25V, 10%, X7R, 0402",level:"F1",supplier:"Murata",alloc:1.0,lt:8,moq:1,price:0.00230,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:3,desc:"CAP, CER, 2.2uF, 16V, 10%, X5R, 0603",level:"F1",supplier:"Murata",alloc:1.0,lt:12,moq:1,price:0.00638,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:4,desc:"CAP, CER, 22uF, 25V, 20%, X7R, 1210",level:"F1",supplier:"Murata",alloc:1.0,lt:12,moq:1,price:0.10800,f1Qty:7,ct1Qty:0,common:true,risk:"Low"},
+{id:5,desc:"CAP, CER, 22uF, 6.3V, 20%, X5R, 0603",level:"F1",supplier:"DARFON",alloc:1.0,lt:12,moq:1,price:0.03080,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:6,desc:"CAP, CER, 1uF, 10V, 10%, X5R, 0402",level:"F1",supplier:"DARFON",alloc:1.0,lt:10,moq:1,price:0.00126,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:7,desc:"CAP, CER, 0.1uF, 6.3V, 10%, X5R, 0201",level:"F1",supplier:"Murata",alloc:1.0,lt:12,moq:1,price:0.00068,f1Qty:612,ct1Qty:0,common:true,risk:"Low"},
+{id:8,desc:"CAP, CER, 1uF, 25V, 10%, X5R, 0603",level:"F1",supplier:"Murata",alloc:1.0,lt:14,moq:1,price:0.00273,f1Qty:9,ct1Qty:0,common:true,risk:"Low"},
+{id:9,desc:"CAP CER 100pF 50V 5% C0G/NP0 0603",level:"F1",supplier:"DARFON",alloc:1.0,lt:10,moq:1,price:0.00190,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:10,desc:"CAP, CER, 0.1uF, 16V, 10%, X7R, 0402",level:"F1",supplier:"Murata",alloc:1.0,lt:8,moq:1,price:0.00037,f1Qty:9,ct1Qty:0,common:true,risk:"Low"},
+{id:11,desc:"CAP, CER, 10000pF, 50V, 5%, X7R, 0603",level:"F1",supplier:"Kemet",alloc:1.0,lt:14,moq:1,price:0.00390,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:12,desc:"CAP, TANT, 1uF, 16V, 10%, 1206",level:"F1",supplier:"Kemet",alloc:1.0,lt:18,moq:1,price:0.05200,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:13,desc:"CAP, ALUM POLY, 18UF, 50V, 20%, SMD",level:"F1",supplier:"Kemet",alloc:1.0,lt:9,moq:1,price:0.10000,f1Qty:7,ct1Qty:0,common:true,risk:"Low"},
+{id:14,desc:"CAP, TANT, 4.7uF, 16V, 10%, 1206",level:"F1",supplier:"Kemet",alloc:1.0,lt:18,moq:1,price:0.05800,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:15,desc:"CAP, CER, 0.1UF, 100V, 10%, X7R, 0603",level:"F1",supplier:"Yageo",alloc:1.0,lt:9,moq:1,price:0.00268,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:16,desc:"CAP, ALUM POLY, 330UF, 20%, 2.5V, SMD",level:"F1",supplier:"Panasonic",alloc:1.0,lt:9,moq:1,price:0.19800,f1Qty:104,ct1Qty:0,common:true,risk:"Low"},
+{id:17,desc:"CAP CER 1UF 6.3V X5R 0201 20%",level:"F1",supplier:"DARFON",alloc:1.0,lt:8,moq:1,price:0.03000,f1Qty:1872,ct1Qty:0,common:true,risk:"Low"},
+{id:18,desc:"TEST POINT PC MINIATURE SMT",level:"F1",supplier:"Keystone",alloc:1.0,lt:4,moq:1,price:0.09600,f1Qty:20,ct1Qty:0,common:true,risk:"Low"},
+{id:19,desc:"HEADER 10P 1.27mm PITCH SHROUDED",level:"F1",supplier:"Samtec",alloc:1.0,lt:8,moq:1,price:0.24800,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:20,desc:"CONN HEADER 3POS .100 SMD",level:"F1",supplier:"Samtec",alloc:1.0,lt:6,moq:1,price:0.15500,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:21,desc:"CONN HEADER TH R/A 10POS 3MM",level:"F1",supplier:"Molex",alloc:1.0,lt:14,moq:1,price:0.88000,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:22,desc:"CONN 4RA BBC ASSEMBLY_TH",level:"F1",supplier:"Molex",alloc:1.0,lt:18,moq:1,price:3.25000,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:23,desc:"CONN HEADER SMD R/A 4POS 1.25MM",level:"F1",supplier:"Molex",alloc:1.0,lt:15,moq:1,price:0.06800,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:24,desc:"CONN JACK 1PORT RJ45 TH",level:"F1",supplier:"Abracon",alloc:1.0,lt:10,moq:1,price:0.46000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:25,desc:"BAT54ST-7-F, Dual Schottky Diode",level:"F1",supplier:"Diodes Inc",alloc:1.0,lt:12,moq:1,price:0.03220,f1Qty:4,ct1Qty:0,common:true,risk:"Low"},
+{id:26,desc:"Diode, Zener, 5.6V, 1W, POWERDI123",level:"F1",supplier:"Diodes Inc",alloc:1.0,lt:12,moq:1,price:0.58000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:27,desc:"DIODE, SCHOTTKY, 30VRRM, 2A, SOD123F",level:"F1",supplier:"Diodes Inc",alloc:1.0,lt:12,moq:1,price:0.04800,f1Qty:4,ct1Qty:0,common:true,risk:"Low"},
+{id:28,desc:"DIODE, 3A, 45V, TRENCH SCHOTTKY, SOD-123W",level:"F1",supplier:"Taiwan Semi",alloc:1.0,lt:18,moq:1,price:0.06800,f1Qty:3,ct1Qty:0,common:true,risk:"Low"},
+{id:29,desc:"TVS DIODE 5VWM 9.2VC SMB",level:"F1",supplier:"Diodes Inc",alloc:1.0,lt:30,moq:1,price:0.05200,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:30,desc:"DIODE STANDARD 200V 10A TO277A",level:"F1",supplier:"Rohm",alloc:1.0,lt:18,moq:1,price:0.35000,f1Qty:26,ct1Qty:0,common:true,risk:"Low"},
+{id:31,desc:"DIODE, BIDIRECTIONAL TVS, SOT23-3",level:"F1",supplier:"TI",alloc:1.0,lt:12,moq:1,price:0.25000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:32,desc:"DIODE, ZENER, 12V, 0.5W, SOD123",level:"F1",supplier:"Diodes Inc",alloc:1.0,lt:12,moq:1,price:0.11000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:33,desc:"DIODE, TVS, 5VWM, 10VC, SMB",level:"F1",supplier:"Littelfuse",alloc:1.0,lt:12,moq:1,price:0.12000,f1Qty:2,ct1Qty:0,common:false,risk:"Medium"},
+{id:34,desc:"FERRITE CHIP 75 OHM 500MA 0603",level:"F1",supplier:"Murata",alloc:1.0,lt:10,moq:1,price:0.00683,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:35,desc:"FUSE, 1A, 24VDC, 0402",level:"F1",supplier:"Bourns",alloc:1.0,lt:23,moq:1,price:0.18000,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:36,desc:"PTC RESET FUSE 60V 100MA 1206",level:"F1",supplier:"Littelfuse",alloc:1.0,lt:10,moq:1,price:0.15500,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:37,desc:"CAP GENERIC, CER, 10uF, 6.3V, 20%, X5R, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:15,moq:1,price:0.00500,f1Qty:54,ct1Qty:0,common:true,risk:"Low"},
+{id:38,desc:"CAP GENERIC, CER, 1uF, 6.3V, 20%, X5R, 0201",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00120,f1Qty:1872,ct1Qty:0,common:false,risk:"Medium"},
+{id:39,desc:"CAP GENERIC, CER, 0.1uF, 35V, 10%, X5R, 0201",level:"F1",supplier:"Generic",alloc:1.0,lt:12,moq:1,price:0.00880,f1Qty:24,ct1Qty:0,common:true,risk:"Low"},
+{id:40,desc:"CAP GENERIC, CER, 470pF, 50V, 5%, X7R, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00100,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:41,desc:"CAP GENERIC, CER, 4.7uF, 10V, 10%, X5R, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.01100,f1Qty:3,ct1Qty:0,common:true,risk:"Low"},
+{id:42,desc:"CAP GENERIC, CER, 4.7uF, 25V, 20%, X5R, 0603",level:"F1",supplier:"Generic",alloc:1.0,lt:12,moq:1,price:0.02550,f1Qty:4,ct1Qty:0,common:true,risk:"Low"},
+{id:43,desc:"CAP GENERIC, CER, 100nF, 50V, 10%, X7R, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00230,f1Qty:4,ct1Qty:0,common:true,risk:"Low"},
+{id:44,desc:"CAP GENERIC, CER, 1uF, 10V, 10%, X5R, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00153,f1Qty:38,ct1Qty:0,common:true,risk:"Low"},
+{id:45,desc:"CAP GENERIC, CER, 10uF, 10V, 20%, X5R, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:12,moq:1,price:0.00788,f1Qty:54,ct1Qty:0,common:true,risk:"Low"},
+{id:46,desc:"CAP GENERIC, CER, 1uF, 16V, 20%, X5R, 0201",level:"F1",supplier:"Generic",alloc:1.0,lt:12,moq:1,price:0.00880,f1Qty:26,ct1Qty:0,common:true,risk:"Low"},
+{id:47,desc:"CAP GENERIC, CER, 1000pF, 50V, 1%, C0G, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:11,moq:1,price:0.01630,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:48,desc:"CAP GENERIC, CER, 0.1uF, 16V, 10%, X7R, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:14,moq:1,price:0.00312,f1Qty:98,ct1Qty:0,common:true,risk:"Low"},
+{id:49,desc:"CAP GENERIC, CER, 0.01uF, 25V, 10%, X7R, 0201",level:"F1",supplier:"Generic",alloc:1.0,lt:12,moq:1,price:0.00380,f1Qty:26,ct1Qty:0,common:true,risk:"Low"},
+{id:50,desc:"CAP GENERIC, CER, 470pF, 100V, 5%, C0G, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:12,moq:1,price:0.00300,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:51,desc:"RES GENERIC, 100K Ohm, 1/20W, 1%, 0201",level:"F1",supplier:"Generic",alloc:1.0,lt:14,moq:1,price:0.00175,f1Qty:312,ct1Qty:0,common:true,risk:"Low"},
+{id:52,desc:"RES GENERIC, 2.2 Ohm, 1/16W, 1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:11,moq:1,price:0.00102,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:53,desc:"RES GENERIC, 510 Ohm, 1/20W, 1%, 0201",level:"F1",supplier:"Generic",alloc:1.0,lt:8,moq:1,price:0.00052,f1Qty:1512,ct1Qty:0,common:true,risk:"Low"},
+{id:54,desc:"RES GENERIC, 0 Ohm, JUMPER, 1/20W, 0201",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00030,f1Qty:6,ct1Qty:0,common:false,risk:"Medium"},
+{id:55,desc:"RES GENERIC, 0 Ohm, JUMPER, 1/16W, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00020,f1Qty:52,ct1Qty:0,common:true,risk:"Low"},
+{id:56,desc:"RES GENERIC, 1M Ohm, 1/16W, 1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:8,moq:1,price:0.00032,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:57,desc:"RES GENERIC, 4.7K Ohm, 1/20W, 5%, 0201",level:"F1",supplier:"Generic",alloc:1.0,lt:18,moq:1,price:0.00770,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:58,desc:"RES GENERIC, 1K OHM, 1/10W, 1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00070,f1Qty:3,ct1Qty:0,common:true,risk:"Low"},
+{id:59,desc:"RES GENERIC, 10K OHM, 1/10W, 1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:14,moq:1,price:0.00210,f1Qty:8,ct1Qty:0,common:true,risk:"Low"},
+{id:60,desc:"RES GENERIC, 330 Ohm, 1/8W, 1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:8,moq:1,price:0.00098,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:61,desc:"RES GENERIC, 100 Ohm, 1/10W, 1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:8,moq:1,price:0.00500,f1Qty:6,ct1Qty:0,common:true,risk:"Low"},
+{id:62,desc:"RES GENERIC, 100K Ohm, 1/16W, 1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00030,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:63,desc:"RES GENERIC, 12.1K, 1/20W, 1%, 0201",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00030,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:64,desc:"RES GENERIC, 4.99K Ohm, 1/20W, 1%, 0201",level:"F1",supplier:"Generic",alloc:1.0,lt:11,moq:1,price:0.00200,f1Qty:26,ct1Qty:0,common:true,risk:"Low"},
+{id:65,desc:"RES GENERIC, 127K Ohm, 1%, 1/16W, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00880,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:66,desc:"RES GENERIC, 1K Ohm, 1/10W, 0.1%, 0603",level:"F1",supplier:"Generic",alloc:1.0,lt:11,moq:1,price:0.00450,f1Qty:5,ct1Qty:0,common:true,risk:"Low"},
+{id:67,desc:"RES GENERIC, 24.9 OHM, 1/10W, 1%, 0603",level:"F1",supplier:"Generic",alloc:1.0,lt:8,moq:1,price:0.00167,f1Qty:3,ct1Qty:0,common:true,risk:"Low"},
+{id:68,desc:"RES GENERIC, 1.8K Ohm, 1/16W, 1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:8,moq:1,price:0.00098,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:69,desc:"RES GENERIC, 220 OHM, 1/16W, 1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:11,moq:1,price:0.00068,f1Qty:4,ct1Qty:0,common:true,risk:"Low"},
+{id:70,desc:"RES GENERIC, 15K Ohm, 1/16W, 0.1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00030,f1Qty:6,ct1Qty:0,common:false,risk:"Medium"},
+{id:71,desc:"RES GENERIC, 28.7K Ohm, 1/16W, 0.1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00030,f1Qty:6,ct1Qty:0,common:false,risk:"Medium"},
+{id:72,desc:"RES GENERIC, 47K Ohm, 1/16W, 0.1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00030,f1Qty:12,ct1Qty:0,common:false,risk:"Medium"},
+{id:73,desc:"RES GENERIC, 10K Ohm, 1/16W, 0.1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00030,f1Qty:82,ct1Qty:0,common:true,risk:"Low"},
+{id:74,desc:"RES GENERIC, 82K Ohm, 1/16W, 0.1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00030,f1Qty:22,ct1Qty:0,common:false,risk:"Medium"},
+{id:75,desc:"RES GENERIC, 150K Ohm, 1/16W, 0.1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00030,f1Qty:29,ct1Qty:0,common:false,risk:"Medium"},
+{id:76,desc:"RES GENERIC, 91 Ohm, 1/16W, 1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:10,moq:1,price:0.00030,f1Qty:2,ct1Qty:0,common:false,risk:"Medium"},
+{id:77,desc:"RES GENERIC, 300 Ohm, 1/16W, 1%, 0402",level:"F1",supplier:"Generic",alloc:1.0,lt:8,moq:1,price:0.00400,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:78,desc:"IC, DGTL ISO, 2.5KV, 1CH, 8SOIC",level:"F1",supplier:"SKYWORKS",alloc:1.0,lt:18,moq:1,price:0.95000,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:79,desc:"IC, LDO, TLV76718DRVR, 6WSON",level:"F1",supplier:"TI",alloc:1.0,lt:14,moq:1,price:0.05150,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:80,desc:"IC, CURR SENSE, INA215BIDCKR, SC70-6",level:"F1",supplier:"TI",alloc:1.0,lt:8,moq:1,price:0.14010,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:81,desc:"IC, REG, BUCK, L6983IQTR, 3A, 16QFN",level:"F1",supplier:"STMicro",alloc:1.0,lt:18,moq:1,price:0.69000,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:82,desc:"IC FF D-TYPE SNGL 1BIT SC70-6",level:"F1",supplier:"TI",alloc:1.0,lt:14,moq:1,price:0.01960,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:83,desc:"IC, COMPARATOR, 4 GEN PUR 16WQFN",level:"F1",supplier:"TI",alloc:1.0,lt:8,moq:1,price:0.07520,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:84,desc:"IC, LDO, TLV76733DRV, 6WSON",level:"F1",supplier:"TI",alloc:1.0,lt:8,moq:1,price:0.05150,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:85,desc:"IC, TRANSLATION, TXRX, 3.6V, 16-WQFN",level:"F1",supplier:"TI",alloc:1.0,lt:16,moq:1,price:0.21030,f1Qty:4,ct1Qty:0,common:true,risk:"Low"},
+{id:86,desc:"IC, 2-BIT, 40V, GND LEVEL TRANSLATOR",level:"F1",supplier:"TI",alloc:1.0,lt:18,moq:1,price:0.13510,f1Qty:3,ct1Qty:0,common:true,risk:"Low"},
+{id:87,desc:"IC, BUFF, NON-INVERT, 3.6V, SC-70-6",level:"F1",supplier:"TI",alloc:1.0,lt:16,moq:1,price:0.05160,f1Qty:3,ct1Qty:0,common:true,risk:"Low"},
+{id:88,desc:"IC REG LIN POS ADJ 1.5A 8-WSON",level:"F1",supplier:"TI",alloc:1.0,lt:16,moq:1,price:0.22780,f1Qty:26,ct1Qty:0,common:true,risk:"Low"},
+{id:89,desc:"IC, LDO, 1.2V, 0.5A, NCV8177, 8-WDFNW",level:"F1",supplier:"ON Semi",alloc:1.0,lt:15,moq:1,price:0.10550,f1Qty:26,ct1Qty:0,common:true,risk:"Low"},
+{id:90,desc:"IC CLK BUFFER 1:4 250MHZ 8WSON",level:"F1",supplier:"TI",alloc:1.0,lt:16,moq:1,price:0.15464,f1Qty:3,ct1Qty:0,common:true,risk:"Low"},
+{id:91,desc:"IC, 5V, 16:1, SINGLE CH ANALOG 24-VQFN",level:"F1",supplier:"TI",alloc:1.0,lt:12,moq:1,price:0.36500,f1Qty:6,ct1Qty:0,common:false,risk:"Medium"},
+{id:92,desc:"IC, W25Q64JV, NOR FLASH, 64Mb, WSON-8",level:"F1",supplier:"Winbond",alloc:1.0,lt:12,moq:1,price:0.89000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:93,desc:"IC, 10/100 TRANSCEIVER, LAN8742AI, VQFN-24",level:"F1",supplier:"Microchip",alloc:1.0,lt:12,moq:1,price:1.80000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:94,desc:"IC, MCU, STM32H563, LQFP100",level:"F1",supplier:"STMicro",alloc:1.0,lt:18,moq:1,price:4.65000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:95,desc:"IC, DIODE ARRAY, 4LN, SOT23-6",level:"F1",supplier:"STMicro",alloc:1.0,lt:18,moq:1,price:0.25000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:96,desc:"IC, 2-CH BUS SWITCH, SN74CB3Q3306A",level:"F1",supplier:"TI",alloc:1.0,lt:12,moq:1,price:0.30000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:97,desc:"IC, TCAN3413DDFR, TRANSCEIVER, SOT-23-8",level:"F1",supplier:"TI",alloc:1.0,lt:12,moq:1,price:0.47000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:98,desc:"FIXED IND, 15UH, 3.7A, 60mOHM, SMD",level:"F1",supplier:"TDK",alloc:1.0,lt:20,moq:1,price:0.62000,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:99,desc:"LED 650NM RED WTR CLR 0603 SMD",level:"F1",supplier:"Rohm",alloc:1.0,lt:35,moq:1,price:0.03480,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:100,desc:"LED, 571NM, GREEN, CLR, 0603",level:"F1",supplier:"Lite-On",alloc:1.0,lt:12,moq:1,price:0.02800,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:101,desc:"LED, GREEN, 525NM, RIGHT ANGLE",level:"F1",supplier:"Kingbright",alloc:1.0,lt:12,moq:1,price:0.11000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:102,desc:"LED, RED, 625NM, RIGHT ANGLE",level:"F1",supplier:"Kingbright",alloc:1.0,lt:12,moq:1,price:0.11000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:103,desc:"LED, BLUE, 470NM, RIGHT ANGLE",level:"F1",supplier:"Kingbright",alloc:1.0,lt:12,moq:1,price:0.11000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:104,desc:"LED, YELLOW, 590NM, RIGHT ANGLE",level:"F1",supplier:"Kingbright",alloc:1.0,lt:12,moq:1,price:0.11000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:105,desc:"OSCILLATOR, MEMS, 25MHZ, 2.5x2.0MM",level:"F1",supplier:"Microchip",alloc:1.0,lt:12,moq:1,price:0.49000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:106,desc:"PCB, Hashboard, F1 (CCTC)",level:"F1",supplier:"CCTC",alloc:0.70,lt:10,moq:1,price:46.80,f1Qty:1,ct1Qty:0,common:false,risk:"High"},
+{id:107,desc:"PCB, Hashboard, F1 (KCE)",level:"F1",supplier:"KCE",alloc:0.50,lt:10,moq:1,price:46.80,f1Qty:1,ct1Qty:0,common:false,risk:"High"},
+{id:108,desc:"RES, 0 Ohm, 1/16W, 0402",level:"F1",supplier:"Bourns",alloc:1.0,lt:10,moq:1,price:0.00370,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:109,desc:"RES, 47 kOhm, 1/16W, 1%, 0402",level:"F1",supplier:"Bourns",alloc:1.0,lt:20,moq:1,price:0.00100,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:110,desc:"RES, 0.0 Ohm, 1/20W, 0201",level:"F1",supplier:"Panasonic",alloc:1.0,lt:8,moq:1,price:0.00285,f1Qty:36,ct1Qty:0,common:true,risk:"Low"},
+{id:111,desc:"RES, 49.9 Ohm, 1/20W, 1%, 0201",level:"F1",supplier:"Samsung",alloc:1.0,lt:12,moq:1,price:0.03000,f1Qty:4,ct1Qty:0,common:false,risk:"Medium"},
+{id:112,desc:"RES, 5.36 kOhm, 1/10W, 1%, 0402",level:"F1",supplier:"Panasonic",alloc:1.0,lt:8,moq:1,price:0.00610,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:113,desc:"RES, 80.6 kOhm, 1/10W, 1%, 0402",level:"F1",supplier:"Panasonic",alloc:1.0,lt:8,moq:1,price:0.00500,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:114,desc:"RES, 1.15 kOhm, 1/20W, 1%, 0201",level:"F1",supplier:"Panasonic",alloc:1.0,lt:12,moq:1,price:0.00183,f1Qty:26,ct1Qty:0,common:true,risk:"Low"},
+{id:115,desc:"RES, 68 kOhm, 1/10W, 1%, 0402",level:"F1",supplier:"Panasonic",alloc:1.0,lt:8,moq:1,price:0.00500,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:116,desc:"RES, 280 Ohm, 1/10W, 1%, 0402",level:"F1",supplier:"Panasonic",alloc:1.0,lt:10,moq:1,price:0.01000,f1Qty:2,ct1Qty:0,common:false,risk:"Medium"},
+{id:117,desc:"RES, 22 kOhm, 1/10W, 1%, 0402",level:"F1",supplier:"Panasonic",alloc:1.0,lt:22,moq:1,price:0.00500,f1Qty:3,ct1Qty:0,common:true,risk:"Low"},
+{id:118,desc:"RES, 49.9 Ohm, 1/10W, 1%, 0603",level:"F1",supplier:"Yageo",alloc:1.0,lt:8,moq:1,price:0.00056,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:119,desc:"RES, 10 Ohm, 1/16W, 5%, 0402",level:"F1",supplier:"Yageo",alloc:1.0,lt:8,moq:1,price:0.00050,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:120,desc:"RES, 15 kOhm, 1/16W, 1%, 0402",level:"F1",supplier:"Yageo",alloc:1.0,lt:8,moq:1,price:0.00042,f1Qty:1,ct1Qty:0,common:false,risk:"Low"},
+{id:121,desc:"RES, 4.7 kOhm, 1/16W, 1%, 0402",level:"F1",supplier:"Bourns",alloc:1.0,lt:20,moq:1,price:0.01100,f1Qty:10,ct1Qty:0,common:true,risk:"Low"},
+{id:122,desc:"RES 0.00 OHM, JUMPER, 5A, 1206",level:"F1",supplier:"Walsin",alloc:1.0,lt:10,moq:1,price:0.00422,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:123,desc:"RES, 1.5K OHM, 1/16W, 1%, 0402",level:"F1",supplier:"Yageo",alloc:1.0,lt:8,moq:1,price:0.00025,f1Qty:3,ct1Qty:0,common:true,risk:"Low"},
+{id:124,desc:"RES, 22 OHM, 1/16W, 1%, 0402",level:"F1",supplier:"Yageo",alloc:1.0,lt:8,moq:1,price:0.00032,f1Qty:5,ct1Qty:0,common:true,risk:"Low"},
+{id:125,desc:"THERMISTOR NTC 10KOHM 3380K 0603",level:"F1",supplier:"TDK",alloc:1.0,lt:22,moq:1,price:0.05000,f1Qty:5,ct1Qty:0,common:true,risk:"Low"},
+{id:126,desc:"RES, 300 OHM, 1/20W, 5%, 0201",level:"F1",supplier:"Yageo",alloc:1.0,lt:10,moq:1,price:0.00038,f1Qty:300,ct1Qty:0,common:false,risk:"Medium"},
+{id:127,desc:"RES, 8.25K OHM, 0.1%, 1/10W, 0603",level:"F1",supplier:"Yageo",alloc:1.0,lt:11,moq:1,price:0.00425,f1Qty:1,ct1Qty:0,common:true,risk:"Low"},
+{id:128,desc:"RES, 121 OHM, 1/20W, 1%, 0201",level:"F1",supplier:"Yageo",alloc:1.0,lt:8,moq:1,price:0.00036,f1Qty:6,ct1Qty:0,common:true,risk:"Low"},
+{id:129,desc:"RES, 0.05 OHM, 1W, 1%, 1206",level:"F1",supplier:"Delta",alloc:1.0,lt:18,moq:1,price:0.08500,f1Qty:26,ct1Qty:0,common:true,risk:"Low"},
+{id:130,desc:"RES, 140k Ohm, 1/10W, 0.1%, 0603",level:"F1",supplier:"Yageo",alloc:1.0,lt:10,moq:1,price:0.01000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:131,desc:"RES, 0.0002 OHM, 12W, 1%, NONSTANDARD",level:"F1",supplier:"Vishay",alloc:1.0,lt:10,moq:1,price:0.01000,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:132,desc:"SWITCH, TACTILE SPST-NO, PTS636, SMT",level:"F1",supplier:"C&K",alloc:1.0,lt:12,moq:1,price:0.07800,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:133,desc:"MOSFET N-CH 30V 8.5A PWRDI3333-8",level:"F1",supplier:"Diodes Inc",alloc:1.0,lt:14,moq:1,price:0.08900,f1Qty:26,ct1Qty:0,common:true,risk:"Low"},
+{id:134,desc:"Transistor, N/P-CH MOSFET, 60V/-60V",level:"F1",supplier:"Diodes Inc",alloc:1.0,lt:12,moq:1,price:0.07000,f1Qty:3,ct1Qty:0,common:false,risk:"Medium"},
+{id:135,desc:"Transistor, N-CH MOSFET, 40V, 61A",level:"F1",supplier:"Infineon",alloc:1.0,lt:12,moq:1,price:0.37000,f1Qty:3,ct1Qty:0,common:false,risk:"Medium"},
+{id:136,desc:"Heat Sink, Hashboard, Top, F1",level:"F1",supplier:"Victor Aluminum",alloc:1.0,lt:9,moq:2000,price:30.44,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:137,desc:"Heat Sink, Hashboard, Bottom, F1",level:"F1",supplier:"Victor Aluminum",alloc:1.0,lt:9,moq:2000,price:18.70,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:138,desc:"Handle, Hashboard, F1",level:"F1",supplier:"Victor Aluminum",alloc:1.0,lt:6,moq:20000,price:1.93,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:139,desc:"Thermal Gap Pad, Bottom Heatsink, F1",level:"F1",supplier:"T-Global",alloc:1.0,lt:5,moq:10000,price:14.50,f1Qty:1,ct1Qty:0,common:false,risk:"Medium"},
+{id:140,desc:"Thermal Paste, Tputty 607",level:"F1",supplier:"Laird",alloc:1.0,lt:9,moq:1,price:1315.44,f1Qty:0.00629,ct1Qty:0,common:true,risk:"Low"},
+{id:141,desc:"Screw, Pan Head, M4x0.7, T15, 7mm, SEMS",level:"F1",supplier:"TBD",alloc:1.0,lt:6,moq:1,price:0.04500,f1Qty:2,ct1Qty:0,common:true,risk:"Low"},
+{id:142,desc:"Screw, Captive Spring, Heatsink Retention",level:"F1",supplier:"Hama Naka",alloc:1.0,lt:10,moq:50000,price:0.18,f1Qty:42,ct1Qty:0,common:false,risk:"Low"},
+{id:143,desc:"Cable Harness, Hashboard to PSU, CT1",level:"CT1",supplier:"PANPI/Luxshare",alloc:1.0,lt:8,moq:1,price:8.31,f1Qty:0,ct1Qty:1,common:false,risk:"High"},
+{id:144,desc:"PSU, Mining Rig, 9kW, CT1",level:"CT1",supplier:"Boco",alloc:1.0,lt:13,moq:1,price:314.00,f1Qty:0,ct1Qty:1,common:false,risk:"Low"},
+{id:145,desc:"Bus Bar, Positive, CT1",level:"CT1",supplier:"Victor Aluminum",alloc:1.0,lt:6,moq:3000,price:14.00,f1Qty:0,ct1Qty:1,common:false,risk:"Medium"},
+{id:146,desc:"Bus Bar, Negative, CT1",level:"CT1",supplier:"Victor Aluminum",alloc:1.0,lt:6,moq:3000,price:20.00,f1Qty:0,ct1Qty:1,common:false,risk:"Medium"},
+{id:147,desc:"Chassis, CT1",level:"CT1",supplier:"Victor Aluminum",alloc:1.0,lt:9,moq:700,price:61.25,f1Qty:0,ct1Qty:1,common:false,risk:"Medium"},
+{id:148,desc:"Handle, Chassis, CT1",level:"CT1",supplier:"Victor Aluminum",alloc:1.0,lt:6,moq:20000,price:1.85,f1Qty:0,ct1Qty:2,common:false,risk:"Medium"},
+{id:149,desc:"Bottom Cover, CT1",level:"CT1",supplier:"Victor Aluminum",alloc:1.0,lt:6,moq:3000,price:4.28,f1Qty:0,ct1Qty:1,common:false,risk:"High"},
+{id:150,desc:"Screw, Pan Head, M4x0.7, T15, 8mm",level:"CT1",supplier:"Hama Naka",alloc:1.0,lt:4,moq:50000,price:0.375,f1Qty:0,ct1Qty:4,common:false,risk:"Low"},
+{id:151,desc:"Screw, Captive Spring, Bus Bar Retention",level:"CT1",supplier:"Hama Naka",alloc:1.0,lt:10,moq:50000,price:0.2025,f1Qty:0,ct1Qty:5,common:false,risk:"Low"},
+{id:152,desc:"Screw, Flat Head, M3x0.5, T10, 6mm",level:"CT1",supplier:"Hama Naka",alloc:1.0,lt:4,moq:50000,price:0.0315,f1Qty:0,ct1Qty:6,common:false,risk:"Low"}
+];
+
+const commonItems = BOM.filter(b => b.common).length;
+const uniqueItems = BOM.filter(b => !b.common).length;
+document.getElementById('commonCount').textContent = commonItems + ' items';
+document.getElementById('uniqueCount').textContent = uniqueItems + ' items';
+
+const TOTAL_WEEKS = 43;
+const TIMELINE_START = new Date(2026, 0, 5);
+
+function getWeekDate(idx) {
+  const d = new Date(TIMELINE_START);
+  d.setDate(d.getDate() + idx * 7);
+  return d;
+}
+
+// Determine the current week index (which week of 2026 are we in?)
+function getCurrentWeekIdx() {
+  const now = new Date();
+  const diffMs = now.getTime() - TIMELINE_START.getTime();
+  const diffWeeks = Math.floor(diffMs / (7 * 24 * 60 * 60 * 1000));
+  return Math.max(0, Math.min(TOTAL_WEEKS - 1, diffWeeks));
+}
+const CURRENT_WEEK_IDX = getCurrentWeekIdx();
+
+function buildWeekLabels() {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const labels = [];
+  let currentMonth = -1, weekInMonth = 0;
+  for (let i = 0; i < TOTAL_WEEKS; i++) {
+    const d = getWeekDate(i);
+    const m = d.getMonth();
+    if (m !== currentMonth) { currentMonth = m; weekInMonth = 1; } else { weekInMonth++; }
+    labels.push(months[m] + ' Wk ' + weekInMonth);
+  }
+  return labels;
+}
+
+const weekLabels = buildWeekLabels();
+
+function buildStartWeekOptions() {
+  const sel = document.getElementById('startWeekSelect');
+  sel.innerHTML = '';
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  for (let i = 0; i < TOTAL_WEEKS; i++) {
+    const d = getWeekDate(i);
+    const m = d.getMonth();
+    if (m >= 4 && m <= 8) {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = weekLabels[i] + ' (' + months[d.getMonth()] + ' ' + d.getDate() + ')';
+      sel.appendChild(opt);
+    }
+  }
+  for (let i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].textContent.indexOf('Jul Wk 3') === 0) { sel.selectedIndex = i; break; }
+  }
+}
+
+const riskActive = { High: true, Medium: true, Low: true };
+const filterActive = { common: true, unique: true };
+let tableFilterMode = 'nonzero';
+
+function toggleRisk(btn) {
+  const risk = btn.dataset.risk;
+  riskActive[risk] = !riskActive[risk];
+  btn.classList.toggle('active');
+  recalculate();
+}
+
+function toggleFilter(btn) {
+  const filter = btn.dataset.filter;
+  filterActive[filter] = !filterActive[filter];
+  btn.classList.toggle('active');
+  recalculate();
+}
+
+function setTableFilter(mode) {
+  tableFilterMode = mode;
+  document.getElementById('btnShowNonZero').classList.toggle('active', mode === 'nonzero');
+  document.getElementById('btnShowAll').classList.toggle('active', mode === 'all');
+  recalculate();
+}
+
+function fmtDollar(v) {
+  if (Math.abs(v) >= 1e6) return '$' + (v / 1e6).toFixed(2) + 'M';
+  if (Math.abs(v) >= 1e3) return '$' + (v / 1e3).toFixed(1) + 'K';
+  if (Math.abs(v) < 0.005) return '$0';
+  return '$' + Math.round(v).toLocaleString();
+}
+function fmtFull$(v) { return '$' + Math.round(v).toLocaleString(); }
+function fmtN(v) { return Math.round(v).toLocaleString(); }
+function fmtPct(part, total) { return total > 0 ? Math.round(part / total * 100) + '%' : '0%'; }
+function fmtPrice(v) {
+  if (v >= 100) return '$' + v.toFixed(2);
+  if (v >= 1) return '$' + v.toFixed(2);
+  if (v >= 0.01) return '$' + v.toFixed(4);
+  return '$' + v.toFixed(5);
+}
+
+let chart = null;
+
+// Wafer constants
+const WAFER_POOL = { mc25: 408, cip2: 1798, cip3: 3475 };
+const DIES_PER_WAFER = 4010;
+const WAFER_YIELD = 0.98;
+const CHIPS_PER_WAFER = Math.floor(DIES_PER_WAFER * WAFER_YIELD); // 3930
+const CHIPS_PER_F1 = 312;
+const F1_PER_CT1 = 3;
+const CHIPS_PER_CT1 = CHIPS_PER_F1 * F1_PER_CT1; // 936
+const KW_PER_CT1 = 9.5;
+
+function getParams() {
+  const mc25Pct = parseInt(document.getElementById('mc25Slider').value) / 100;
+  const cip2Pct = parseInt(document.getElementById('cip2Slider').value) / 100;
+  const cip3Pct = parseInt(document.getElementById('cip3Slider').value) / 100;
+  return {
+    mc25Pct, cip2Pct, cip3Pct,
+    weeks: parseInt(document.getElementById('weeksSlider').value),
+    startIdx: parseInt(document.getElementById('startWeekSelect').value)
+  };
+}
+
+function calcDerived(p) {
+  const mc25Wafers = Math.floor(WAFER_POOL.mc25 * p.mc25Pct);
+  const cip2Wafers = Math.floor(WAFER_POOL.cip2 * p.cip2Pct);
+  const cip3Wafers = Math.floor(WAFER_POOL.cip3 * p.cip3Pct);
+  const totalWafers = mc25Wafers + cip2Wafers + cip3Wafers;
+  const totalChips = totalWafers * CHIPS_PER_WAFER;
+  const totalF1 = Math.floor(totalChips / CHIPS_PER_F1);
+  const totalCT1 = Math.floor(totalF1 / F1_PER_CT1);
+  // Recalculate F1 based on whole CT1 (must be multiple of 3)
+  const actualF1 = totalCT1 * F1_PER_CT1;
+  const ct1PerWeek = Math.ceil(totalCT1 / p.weeks);
+  const f1PerWeek = Math.ceil(actualF1 / p.weeks);
+  const actualMW = totalCT1 * KW_PER_CT1 / 1000;
+  return { totalCT1, ct1PerWeek, totalF1: actualF1, f1PerWeek, actualMW, totalChips, mc25Wafers, cip2Wafers, cip3Wafers };
+}
+
+function calculateLiability(p) {
+  const d = calcDerived(p);
+
+  document.getElementById('dChips').textContent = fmtN(d.totalChips);
+  document.getElementById('dF1').textContent = fmtN(d.totalF1);
+  document.getElementById('dCT1').textContent = fmtN(d.totalCT1);
+  document.getElementById('dCT1wk').textContent = fmtN(d.ct1PerWeek);
+  document.getElementById('dF1wk').textContent = fmtN(d.f1PerWeek);
+  document.getElementById('dMW').textContent = d.actualMW.toFixed(1) + ' MW';
+
+  const liabilityByWeek = {};
+  for (let i = 0; i < TOTAL_WEEKS; i++) {
+    liabilityByWeek[i] = {
+      High: 0, Medium: 0, Low: 0,
+      unique: { High: 0, Medium: 0, Low: 0 },
+      common: { High: 0, Medium: 0, Low: 0 }
+    };
+  }
+
+  let totalLiability = 0, uniqueLiability = 0, commonLiability = 0;
+  const riskTotals = { High: 0, Medium: 0, Low: 0 };
+  const riskUniqueTotals = { High: 0, Medium: 0, Low: 0 };
+  const riskCommonTotals = { High: 0, Medium: 0, Low: 0 };
+  let activeItemCount = { High: 0, Medium: 0, Low: 0 };
+
+  const filteredBOM = BOM.filter(item => {
+    if (!riskActive[item.risk]) return false;
+    if (item.common && !filterActive.common) return false;
+    if (!item.common && !filterActive.unique) return false;
+    return true;
+  });
+
+  for (const item of filteredBOM) {
+    activeItemCount[item.risk]++;
+    const weeklyDemand = d.f1PerWeek * item.f1Qty * item.alloc + d.ct1PerWeek * item.ct1Qty * item.alloc;
+    if (weeklyDemand <= 0) continue;
+
+    let remaining_inventory = 0;
+    for (let w = 0; w < p.weeks; w++) {
+      const prodWeekIdx = p.startIdx + w;
+      if (remaining_inventory < weeklyDemand) {
+        const orderQty = Math.max(item.moq, weeklyDemand);
+        remaining_inventory += orderQty;
+        const cost = orderQty * item.price;
+        const poWeekIdx = prodWeekIdx - item.lt;
+        const clampedPoWeek = Math.max(0, Math.min(TOTAL_WEEKS - 1, poWeekIdx));
+
+        liabilityByWeek[clampedPoWeek][item.risk] += cost;
+        if (!item.common) {
+          liabilityByWeek[clampedPoWeek].unique[item.risk] += cost;
+          riskUniqueTotals[item.risk] += cost;
+        } else {
+          liabilityByWeek[clampedPoWeek].common[item.risk] += cost;
+          riskCommonTotals[item.risk] += cost;
+        }
+
+        totalLiability += cost;
+        riskTotals[item.risk] += cost;
+        if (!item.common) uniqueLiability += cost;
+        else commonLiability += cost;
+      }
+      remaining_inventory -= weeklyDemand;
+    }
+  }
+
+  return { liabilityByWeek, totalLiability, uniqueLiability, commonLiability, riskTotals, riskUniqueTotals, riskCommonTotals, derived: d, activeItemCount };
+}
+
+function recalculate() {
+  const p = getParams();
+  const result = calculateLiability(p);
+
+  document.getElementById('kpiTotal').textContent = fmtFull$(result.totalLiability);
+  document.getElementById('kpiTotalSub').textContent = fmtN(result.derived.totalCT1) + ' CT1 \u00b7 ' + fmtN(result.derived.totalF1) + ' F1 \u00b7 ' + fmtN(result.derived.totalChips) + ' chips \u00b7 ' + result.derived.actualMW.toFixed(1) + ' MW';
+  document.getElementById('kpiUnique').textContent = fmtFull$(result.uniqueLiability);
+  document.getElementById('kpiUniqueSub').textContent = fmtPct(result.uniqueLiability, result.totalLiability) + ' of total';
+  document.getElementById('kpiCommon').textContent = fmtFull$(result.commonLiability);
+  document.getElementById('kpiCommonSub').textContent = fmtPct(result.commonLiability, result.totalLiability) + ' of total';
+
+  document.getElementById('kpiHigh').textContent = riskActive.High ? fmtFull$(result.riskTotals.High) : '\u2014';
+  document.getElementById('kpiMed').textContent = riskActive.Medium ? fmtFull$(result.riskTotals.Medium) : '\u2014';
+  document.getElementById('kpiLow').textContent = riskActive.Low ? fmtFull$(result.riskTotals.Low) : '\u2014';
+  document.getElementById('kpiHighSub').textContent = result.activeItemCount.High + ' active items';
+  document.getElementById('kpiMedSub').textContent = result.activeItemCount.Medium + ' active items';
+  document.getElementById('kpiLowSub').textContent = result.activeItemCount.Low + ' active items';
+
+  // Unique/Common breakdown in risk KPIs
+  document.getElementById('kpiHighUniq').textContent = 'U: ' + fmtDollar(result.riskUniqueTotals.High);
+  document.getElementById('kpiHighComm').textContent = 'C: ' + fmtDollar(result.riskCommonTotals.High);
+  document.getElementById('kpiMedUniq').textContent = 'U: ' + fmtDollar(result.riskUniqueTotals.Medium);
+  document.getElementById('kpiMedComm').textContent = 'C: ' + fmtDollar(result.riskCommonTotals.Medium);
+  document.getElementById('kpiLowUniq').textContent = 'U: ' + fmtDollar(result.riskUniqueTotals.Low);
+  document.getElementById('kpiLowComm').textContent = 'C: ' + fmtDollar(result.riskCommonTotals.Low);
+
+  // Build cumulative data for 6 bands
+  const cumLowUniq = [], cumLowComm = [], cumMedUniq = [], cumMedComm = [], cumHighUniq = [], cumHighComm = [];
+  const cumUnique = [], cumTotal = [];
+  const weekData = [];
+  let rLU=0,rLC=0,rMU=0,rMC=0,rHU=0,rHC=0,rU=0;
+
+  for (let i = 0; i < TOTAL_WEEKS; i++) {
+    const w = result.liabilityByWeek[i];
+    rLU += w.unique.Low; rLC += w.common.Low;
+    rMU += w.unique.Medium; rMC += w.common.Medium;
+    rHU += w.unique.High; rHC += w.common.High;
+    rU += w.unique.High + w.unique.Medium + w.unique.Low;
+
+    cumLowUniq.push(rLU); cumLowComm.push(rLC);
+    cumMedUniq.push(rMU); cumMedComm.push(rMC);
+    cumHighUniq.push(rHU); cumHighComm.push(rHC);
+    cumUnique.push(rU);
+    const total = rLU+rLC+rMU+rMC+rHU+rHC;
+    cumTotal.push(total);
+
+    weekData.push({
+      week: weekLabels[i], weekIdx: i,
+      high: w.High, medium: w.Medium, low: w.Low,
+      weeklyTotal: w.High + w.Medium + w.Low,
+      cumTotal: total, cumUnique: rU,
+      cumHigh: rHU+rHC, cumMedium: rMU+rMC, cumLow: rLU+rLC
+    });
+  }
+
+  updateChart(cumLowUniq, cumLowComm, cumMedUniq, cumMedComm, cumHighUniq, cumHighComm, cumUnique, cumTotal);
+  updateTable(weekData);
+  updateBOMTable(p, result.derived);
+}
+
+function updateTable(weekData) {
+  const tbody = document.getElementById('tableBody');
+
+  // Start from current week — roll up all prior weeks into the current week's discrete value
+  const startIdx = CURRENT_WEEK_IDX;
+  const visibleData = weekData.slice(startIdx).map((row, i) => {
+    if (i === 0) {
+      // First visible week: discrete = sum of all weeks up to and including this one
+      let priorDiscrete = 0;
+      for (let j = 0; j <= startIdx; j++) priorDiscrete += weekData[j].weeklyTotal;
+      return { ...row, weeklyTotal: priorDiscrete };
+    }
+    return row;
+  });
+
+  const cols = tableFilterMode === 'nonzero' ? visibleData.filter(r => r.weeklyTotal > 0.005) : visibleData;
+
+  const totalDiscrete = cols.reduce((s,r)=>s+r.weeklyTotal,0);
+  const lastWeek = weekData[weekData.length - 1];
+
+  let html = '';
+  html += '<tr><th>Week</th>';
+  for (const c of cols) html += '<td style="font-weight:600;color:var(--text3);font-size:10px;text-align:center">' + c.week + '</td>';
+  html += '<td class="total-col" style="font-weight:700;color:var(--text);font-size:10px;text-align:center">TOTAL</td></tr>';
+
+  html += '<tr class="row-discrete"><th>Weekly $</th>';
+  for (const c of cols) html += '<td' + (c.weeklyTotal < 0.005 ? ' class="zero-val"' : '') + '>' + fmtDollar(c.weeklyTotal) + '</td>';
+  html += '<td class="total-col">' + fmtDollar(totalDiscrete) + '</td></tr>';
+
+  html += '<tr class="row-cumulative"><th>Cumulative $</th>';
+  for (const c of cols) html += '<td>' + fmtDollar(c.cumTotal) + '</td>';
+  html += '<td class="total-col">' + fmtDollar(lastWeek ? lastWeek.cumTotal : 0) + '</td></tr>';
+
+  html += '<tr class="row-high"><th>High Risk (Cum)</th>';
+  for (const c of cols) html += '<td' + (c.cumHigh < 0.005 ? ' class="zero-val"' : '') + '>' + fmtDollar(c.cumHigh) + '</td>';
+  html += '<td class="total-col">' + fmtDollar(lastWeek ? lastWeek.cumHigh : 0) + '</td></tr>';
+
+  html += '<tr class="row-medium"><th>Med Risk (Cum)</th>';
+  for (const c of cols) html += '<td' + (c.cumMedium < 0.005 ? ' class="zero-val"' : '') + '>' + fmtDollar(c.cumMedium) + '</td>';
+  html += '<td class="total-col">' + fmtDollar(lastWeek ? lastWeek.cumMedium : 0) + '</td></tr>';
+
+  html += '<tr class="row-low"><th>Low Risk (Cum)</th>';
+  for (const c of cols) html += '<td' + (c.cumLow < 0.005 ? ' class="zero-val"' : '') + '>' + fmtDollar(c.cumLow) + '</td>';
+  html += '<td class="total-col">' + fmtDollar(lastWeek ? lastWeek.cumLow : 0) + '</td></tr>';
+
+  tbody.innerHTML = html;
+}
+
+function updateBOMTable(p, d) {
+  const tbody = document.getElementById('bomBody');
+  const bomData = BOM.map(item => {
+    const totalUnits = item.level === 'F1' ? d.totalF1 : d.totalCT1;
+    const qty = item.level === 'F1' ? item.f1Qty : item.ct1Qty;
+    const bomCost = item.price * qty * totalUnits * item.alloc;
+    return { ...item, bomCost, totalUnits, qty };
+  });
+
+  // Filter by active filters
+  const filtered = bomData.filter(item => {
+    if (!riskActive[item.risk]) return false;
+    if (item.common && !filterActive.common) return false;
+    if (!item.common && !filterActive.unique) return false;
+    return true;
+  });
+
+  // Sort by BOM cost descending
+  filtered.sort((a, b) => b.bomCost - a.bomCost);
+
+  document.getElementById('bomCountLabel').textContent = filtered.length + ' of ' + BOM.length + ' components';
+
+  let html = '';
+  for (const item of filtered) {
+    const selClass = item.risk === 'High' ? 'sel-high' : item.risk === 'Medium' ? 'sel-medium' : 'sel-low';
+    html += '<tr>';
+    html += '<td class="td-center">' + item.id + '</td>';
+    html += '<td class="desc-cell" title="' + item.desc.replace(/"/g,'&quot;') + '">' + item.desc + '</td>';
+    html += '<td class="td-center">' + item.level + '</td>';
+    html += '<td>' + item.supplier + '</td>';
+    html += '<td class="td-right">' + Math.round(item.alloc * 100) + '%</td>';
+    html += '<td class="td-right">' + item.lt + '</td>';
+    html += '<td class="td-right">' + fmtN(item.moq) + '</td>';
+    html += '<td class="td-right">' + fmtPrice(item.price) + '</td>';
+    html += '<td class="td-right">' + (item.qty % 1 === 0 ? item.qty : item.qty.toFixed(5)) + '</td>';
+    html += '<td class="td-right bom-cost-cell">' + fmtDollar(item.bomCost) + '</td>';
+    html += '<td class="td-center ' + (item.common ? 'common-yes' : 'common-no') + '">' + (item.common ? 'Yes' : 'No') + '</td>';
+    html += '<td class="td-center">';
+    html += '<select class="risk-select ' + selClass + '" data-bom-id="' + item.id + '" onchange="onBomRiskChange(this)">';
+    html += '<option value="High"' + (item.risk === 'High' ? ' selected' : '') + '>High</option>';
+    html += '<option value="Medium"' + (item.risk === 'Medium' ? ' selected' : '') + '>Medium</option>';
+    html += '<option value="Low"' + (item.risk === 'Low' ? ' selected' : '') + '>Low</option>';
+    html += '</select>';
+    html += '</td>';
+    html += '</tr>';
+  }
+  tbody.innerHTML = html;
+}
+
+function onBomRiskChange(sel) {
+  const bomId = parseInt(sel.dataset.bomId);
+  const newRisk = sel.value;
+  // Update the BOM array
+  const item = BOM.find(b => b.id === bomId);
+  if (item) item.risk = newRisk;
+  // Update select styling
+  sel.className = 'risk-select sel-' + newRisk.toLowerCase();
+  // Update sidebar pill counts
+  const highCount = BOM.filter(b => b.risk === 'High').length;
+  const medCount = BOM.filter(b => b.risk === 'Medium').length;
+  const lowCount = BOM.filter(b => b.risk === 'Low').length;
+  document.querySelector('.pill.risk-high .pill-count').textContent = highCount + ' items';
+  document.querySelector('.pill.risk-medium .pill-count').textContent = medCount + ' items';
+  document.querySelector('.pill.risk-low .pill-count').textContent = lowCount + ' items';
+  // Preserve BOM table scroll position during recalculate
+  const bomScroll = document.getElementById('bomScroll');
+  const scrollTop = bomScroll.scrollTop;
+  const scrollLeft = bomScroll.scrollLeft;
+  recalculate();
+  bomScroll.scrollTop = scrollTop;
+  bomScroll.scrollLeft = scrollLeft;
+}
+
+function updateChart(cumLowUniq, cumLowComm, cumMedUniq, cumMedComm, cumHighUniq, cumHighComm, cumUnique, cumTotal) {
+  // Slice data from current week onward
+  const startIdx = CURRENT_WEEK_IDX;
+  const slicedLabels = weekLabels.slice(startIdx);
+  const sLU = cumLowUniq.slice(startIdx);
+  const sLC = cumLowComm.slice(startIdx);
+  const sMU = cumMedUniq.slice(startIdx);
+  const sMC = cumMedComm.slice(startIdx);
+  const sHU = cumHighUniq.slice(startIdx);
+  const sHC = cumHighComm.slice(startIdx);
+  const sUniq = cumUnique.slice(startIdx);
+  const sTotal = cumTotal.slice(startIdx);
+
+  // Build stacked data: Low-Unique, Low-Common, Med-Unique, Med-Common, High-Unique, High-Common
+  const stack1 = sLU.slice();
+  const stack2 = stack1.map((v,i) => v + sLC[i]);
+  const stack3 = stack2.map((v,i) => v + sMU[i]);
+  const stack4 = stack3.map((v,i) => v + sMC[i]);
+  const stack5 = stack4.map((v,i) => v + sHU[i]);
+  const stack6 = stack5.map((v,i) => v + sHC[i]);
+
+  const datasets = [
+    {
+      label: 'Low Unique', data: stack1,
+      backgroundColor: 'rgba(34,197,94,0.65)', borderColor: 'rgba(34,197,94,0.9)',
+      borderWidth: 0.5, fill: 'origin', pointRadius: 0, tension: 0.3, order: 7
+    },
+    {
+      label: 'Low Common', data: stack2,
+      backgroundColor: 'rgba(34,197,94,0.25)', borderColor: 'rgba(34,197,94,0.5)',
+      borderWidth: 0.5, fill: '-1', pointRadius: 0, tension: 0.3, order: 6
+    },
+    {
+      label: 'Med Unique', data: stack3,
+      backgroundColor: 'rgba(245,158,11,0.65)', borderColor: 'rgba(245,158,11,0.9)',
+      borderWidth: 0.5, fill: '-1', pointRadius: 0, tension: 0.3, order: 5
+    },
+    {
+      label: 'Med Common', data: stack4,
+      backgroundColor: 'rgba(245,158,11,0.25)', borderColor: 'rgba(245,158,11,0.5)',
+      borderWidth: 0.5, fill: '-1', pointRadius: 0, tension: 0.3, order: 4
+    },
+    {
+      label: 'High Unique', data: stack5,
+      backgroundColor: 'rgba(239,68,68,0.65)', borderColor: 'rgba(239,68,68,0.9)',
+      borderWidth: 0.5, fill: '-1', pointRadius: 0, tension: 0.3, order: 3
+    },
+    {
+      label: 'High Common', data: stack6,
+      backgroundColor: 'rgba(239,68,68,0.25)', borderColor: 'rgba(239,68,68,0.5)',
+      borderWidth: 0.5, fill: '-1', pointRadius: 0, tension: 0.3, order: 2
+    },
+    {
+      label: 'Total Cumulative', data: sTotal.slice(),
+      borderColor: '#ffffff', borderWidth: 2.5, fill: false,
+      pointRadius: 0, tension: 0.3, order: 0
+    },
+    {
+      label: 'Unique Only', data: sUniq.slice(),
+      borderColor: 'rgba(255,255,255,0.55)', borderWidth: 2, borderDash: [7, 4],
+      fill: false, pointRadius: 0, tension: 0.3, order: 1
+    }
+  ];
+
+  if (chart) {
+    chart.data.labels = slicedLabels;
+    chart.data.datasets = datasets;
+    chart.update('none');
+  } else {
+    const ctx = document.getElementById('chart').getContext('2d');
+    chart = new Chart(ctx, {
+      type: 'line',
+      data: { labels: slicedLabels, datasets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(11,18,34,0.95)', titleColor: '#e8ecf2',
+            bodyColor: '#8899b0', borderColor: '#2a3a52', borderWidth: 1, padding: 12,
+            titleFont: { weight: '700', size: 12 },
+            callbacks: {
+              label: function(ctx) {
+                return ctx.dataset.label + ': ' + fmtFull$(ctx.parsed.y);
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(42,58,82,0.35)', drawBorder: false },
+            ticks: { color: '#5a6f8a', font: { size: 10 }, maxRotation: 45, autoSkip: true, maxTicksLimit: 15 }
+          },
+          y: {
+            grid: { color: 'rgba(42,58,82,0.35)', drawBorder: false },
+            ticks: {
+              color: '#5a6f8a', font: { size: 10 },
+              callback: function(v) {
+                if (v >= 1e6) return '$' + (v / 1e6).toFixed(1) + 'M';
+                if (v >= 1e3) return '$' + (v / 1e3).toFixed(0) + 'K';
+                return '$' + v;
+              }
+            },
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  }
+}
+
+function updateWaferDisplay(sliderId, dispId, wafersId, chipsId, poolSize) {
+  const pct = parseInt(document.getElementById(sliderId).value);
+  document.getElementById(dispId).textContent = pct + '%';
+  const wafers = Math.floor(poolSize * pct / 100);
+  const chips = wafers * CHIPS_PER_WAFER;
+  document.getElementById(wafersId).textContent = fmtN(wafers) + ' wafers';
+  document.getElementById(chipsId).textContent = fmtN(chips) + ' chips';
+}
+
+document.getElementById('mc25Slider').addEventListener('input', function() {
+  updateWaferDisplay('mc25Slider', 'mc25Disp', 'mc25Wafers', 'mc25Chips', WAFER_POOL.mc25);
+  recalculate();
+});
+document.getElementById('cip2Slider').addEventListener('input', function() {
+  updateWaferDisplay('cip2Slider', 'cip2Disp', 'cip2Wafers', 'cip2Chips', WAFER_POOL.cip2);
+  recalculate();
+});
+document.getElementById('cip3Slider').addEventListener('input', function() {
+  updateWaferDisplay('cip3Slider', 'cip3Disp', 'cip3Wafers', 'cip3Chips', WAFER_POOL.cip3);
+  recalculate();
+});
+document.getElementById('weeksSlider').addEventListener('input', function() {
+  document.getElementById('weeksDisp').textContent = this.value + ' wks';
+  recalculate();
+});
+document.getElementById('startWeekSelect').addEventListener('change', recalculate);
+
+function waitForChart() {
+  if (typeof Chart !== 'undefined') { buildStartWeekOptions(); recalculate(); }
+  else setTimeout(waitForChart, 100);
+}
+waitForChart();
+</script>
+</body>
+</html>
